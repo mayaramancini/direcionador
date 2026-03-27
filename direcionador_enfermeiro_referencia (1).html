@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Direcionador — Enfermeiro de Referência Familiar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f3; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .card { background: #fff; border-radius: 16px; border: 1px solid #e0dfd8; padding: 2rem; width: 100%; max-width: 560px; }
+  h1 { font-size: 18px; font-weight: 600; color: #1a1a18; margin-bottom: 6px; }
+  .subtitle { font-size: 14px; color: #6b6b66; line-height: 1.6; margin-bottom: 24px; }
+  .label { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .btn-opt { background: #fff; border: 1px solid #d0cfc8; border-radius: 8px; padding: 9px 16px; font-size: 14px; color: #1a1a18; cursor: pointer; transition: all 0.15s; }
+  .btn-opt:hover { background: #f5f5f3; }
+  .btn-opt.selected { background: #EEEDFE; border-color: #534AB7; color: #3C3489; font-weight: 500; }
+  input[type="text"] { width: 100%; padding: 9px 12px; border: 1px solid #d0cfc8; border-radius: 8px; font-size: 14px; color: #1a1a18; background: #fff; margin-bottom: 8px; outline: none; transition: border-color 0.15s; }
+  input[type="text"]:focus { border-color: #534AB7; }
+  .btn-primary { background: #534AB7; border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; color: #fff; cursor: pointer; font-weight: 500; transition: background 0.15s; }
+  .btn-primary:hover { background: #3C3489; }
+  .btn-secondary { background: #fff; border: 1px solid #d0cfc8; border-radius: 8px; padding: 10px 20px; font-size: 14px; color: #1a1a18; cursor: pointer; transition: background 0.15s; }
+  .btn-secondary:hover { background: #f5f5f3; }
+  .step-pill { display: inline-block; background: #f5f5f3; border-radius: 99px; padding: 3px 12px; font-size: 12px; color: #888; margin-bottom: 12px; }
+  .bond-pill { display: inline-block; background: #FAEEDA; border-radius: 99px; padding: 3px 12px; font-size: 12px; color: #854F0B; margin-bottom: 12px; margin-left: 6px; font-weight: 500; }
+  .progress-bg { height: 3px; background: #e0dfd8; border-radius: 2px; margin-bottom: 24px; }
+  .progress-fill { height: 3px; background: #534AB7; border-radius: 2px; transition: width 0.3s; }
+  .q-title { font-size: 16px; font-weight: 600; color: #1a1a18; margin-bottom: 6px; }
+  .q-desc { font-size: 14px; color: #444; line-height: 1.6; margin-bottom: 16px; }
+  .q-help { font-size: 12px; color: #888; line-height: 1.5; margin-top: 10px; border-left: 2px solid #e0dfd8; padding-left: 10px; }
+  .bond-banner { background: #FAEEDA; border: 1px solid #EF9F27; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #633806; line-height: 1.5; margin-bottom: 16px; }
+  .enf-btn { background: #fff; border: 1px solid #d0cfc8; border-radius: 8px; padding: 11px 14px; font-size: 14px; color: #1a1a18; cursor: pointer; width: 100%; text-align: left; margin-bottom: 8px; transition: all 0.15s; line-height: 1.4; }
+  .enf-btn:hover { background: #f5f5f3; }
+  .enf-btn.selected { background: #EEEDFE; border-color: #534AB7; color: #3C3489; }
+  .badge-bond { display: inline-block; background: #FAEEDA; color: #854F0B; font-size: 11px; font-weight: 600; border-radius: 99px; padding: 2px 8px; margin-left: 8px; vertical-align: middle; }
+  .nav-row { display: flex; gap: 10px; margin-top: 16px; }
+  .result-card { background: #EEEDFE; border: 1px solid #534AB7; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .result-winner { background: #E1F5EE; border: 2px solid #0F6E56; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .result-warning { background: #FAEEDA; border: 1px solid #EF9F27; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .score-bg { background: #e0dfd8; border-radius: 2px; height: 6px; margin-top: 6px; }
+  .score-fill { height: 6px; border-radius: 2px; background: #534AB7; transition: width 0.4s; }
+  .score-fill-winner { background: #0F6E56; }
+  .score-fill-warning { background: #EF9F27; }
+  .rec-box { background: #E1F5EE; border: 1px solid #0F6E56; border-radius: 8px; padding: 14px 16px; margin-top: 8px; }
+  .tie-box { background: #f5f5f3; border: 1px solid #d0cfc8; border-radius: 8px; padding: 14px 16px; margin-top: 8px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .note { font-size: 12px; color: #888; margin-top: 6px; display: none; }
+  hr { border: none; border-top: 1px solid #e0dfd8; margin: 20px 0; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div id="screen-intro" class="screen active">
+    <h1>Direcionador — enfermeiro de referência familiar</h1>
+    <p class="subtitle">Responda as perguntas para cada enfermeiro envolvido. O vínculo com a família tem peso especial — só é superado se os 3 outros critérios apontarem claramente para outro enfermeiro.</p>
+
+    <div class="label">Quantos enfermeiros estão envolvidos nessa família?</div>
+    <div class="btn-group" id="count-btns">
+      <button class="btn-opt" onclick="setCount(2, this)">2 enfermeiros</button>
+      <button class="btn-opt" onclick="setCount(3, this)">3 enfermeiros</button>
+      <button class="btn-opt" onclick="setCount(4, this)">4 ou mais</button>
+    </div>
+    <p class="note" id="count-note">Para 4 ou mais, a ferramenta avalia os 4 primeiros. Você pode repetir o processo se necessário.</p>
+
+    <div id="enf-names" style="display:none; margin-bottom: 20px;">
+      <div class="label">Identifique cada enfermeiro (população que atende)</div>
+      <div id="name-inputs"></div>
+    </div>
+
+    <button class="btn-primary" id="btn-start" style="display:none;" onclick="startQuiz()">Iniciar avaliação</button>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <div>
+      <span class="step-pill" id="step-label">Critério 1 de 4</span>
+      <span class="bond-pill" id="bond-pill" style="display:none;">critério âncora</span>
+    </div>
+    <div class="progress-bg"><div class="progress-fill" id="progress" style="width:25%"></div></div>
+    <div id="bond-banner" class="bond-banner" style="display:none;"></div>
+    <p class="q-title" id="q-title"></p>
+    <p class="q-desc" id="q-desc"></p>
+    <div id="q-options"></div>
+    <div class="nav-row">
+      <button class="btn-secondary" id="btn-back" onclick="goBack()" style="display:none;">Voltar</button>
+      <button class="btn-primary" id="btn-next" onclick="goNext()" style="display:none;">Próximo</button>
+    </div>
+  </div>
+
+  <div id="screen-result" class="screen">
+    <h1 style="margin-bottom: 4px;">Resultado da avaliação</h1>
+    <p class="subtitle" style="margin-bottom: 20px;">Pontuação por enfermeiro com base nos critérios avaliados</p>
+    <div id="result-cards"></div>
+    <hr/>
+    <div id="result-recommendation"></div>
+    <div style="margin-top: 20px;">
+      <button class="btn-secondary" onclick="resetAll()">Nova avaliação</button>
+    </div>
+  </div>
+
+</div>
+<script>
+const QUESTIONS = [
+  {
+    id: 'bond',
+    title: 'Vínculo com a família',
+    desc: 'Algum enfermeiro já tem vínculo estabelecido com essa família?',
+    help: 'Considere: conversas anteriores, confiança relatada pela família, histórico de contatos bem-sucedidos. Este é o critério âncora — só é superado se os 3 outros critérios apontarem claramente para outro enfermeiro.',
+    isAnchor: true
+  },
+  {
+    id: 'freq',
+    title: 'Frequência de contato',
+    desc: 'Qual monitoramento dessa família exige contatos mais frequentes atualmente?',
+    help: 'Considere: quantas vezes por mês cada enfermeiro precisa ou precisará acionar essa família.'
+  },
+  {
+    id: 'complex',
+    title: 'Complexidade clínica',
+    desc: 'Qual caso apresenta maior complexidade clínica e risco para a família neste momento?',
+    help: 'Considere: instabilidade clínica, risco de internação, necessidade de coordenação com outros profissionais.'
+  },
+  {
+    id: 'spec',
+    title: 'Especificidade do acompanhamento',
+    desc: 'Qual população exige conhecimento mais especializado relevante para o contexto geral dessa família?',
+    help: 'Considere: condições que impactam toda a dinâmica familiar (ex: autismo, saúde mental grave) tendem a ter maior influência no contexto.'
+  }
+];
+
+let enfCount = 0, enfNames = [], answers = [], currentQ = 0;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setCount(n, btn) {
+  enfCount = n;
+  document.querySelectorAll('#count-btns .btn-opt').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('count-note').style.display = n === 4 ? 'block' : 'none';
+  const actual = Math.min(n, 4);
+  const ni = document.getElementById('name-inputs');
+  ni.innerHTML = '';
+  for (let i = 0; i < actual; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'Enfermeiro ' + (i+1) + ' — ex: Saúde mental';
+    inp.id = 'enf-name-' + i;
+    inp.addEventListener('input', checkReady);
+    ni.appendChild(inp);
+  }
+  document.getElementById('enf-names').style.display = 'block';
+  checkReady();
+}
+
+function checkReady() {
+  const actual = Math.min(enfCount, 4);
+  let ok = enfCount > 0;
+  for (let i = 0; i < actual; i++) {
+    const el = document.getElementById('enf-name-' + i);
+    if (!el || !el.value.trim()) { ok = false; break; }
+  }
+  document.getElementById('btn-start').style.display = ok ? 'inline-block' : 'none';
+}
+
+function startQuiz() {
+  const actual = Math.min(enfCount, 4);
+  enfNames = [];
+  for (let i = 0; i < actual; i++) enfNames.push(document.getElementById('enf-name-' + i).value.trim());
+  answers = new Array(QUESTIONS.length).fill(-1);
+  currentQ = 0;
+  show('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('step-label').textContent = 'Critério ' + (currentQ+1) + ' de ' + QUESTIONS.length;
+  document.getElementById('progress').style.width = (((currentQ+1)/QUESTIONS.length)*100) + '%';
+  document.getElementById('q-title').textContent = q.title;
+  document.getElementById('q-desc').textContent = q.desc;
+
+  document.getElementById('bond-pill').style.display = q.isAnchor ? 'inline-block' : 'none';
+  const banner = document.getElementById('bond-banner');
+  if (q.isAnchor) {
+    banner.style.display = 'block';
+    banner.textContent = 'Este é o critério âncora. Se algum enfermeiro tiver vínculo, ele será mantido como recomendado — a menos que os 3 outros critérios apontem claramente para outro.';
+  } else {
+    banner.style.display = 'none';
+  }
+
+  const bondAnswer = answers[0];
+  const hasBond = bondAnswer !== -1 && bondAnswer !== 99;
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+
+  enfNames.forEach((name, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'enf-btn' + (answers[currentQ] === i ? ' selected' : '');
+    const bondTag = (hasBond && i === bondAnswer && !q.isAnchor) ? '<span class="badge-bond">tem vínculo</span>' : '';
+    btn.innerHTML = '<strong>' + name + '</strong>' + bondTag;
+    btn.onclick = () => { answers[currentQ] = i; renderQuestion(); };
+    opts.appendChild(btn);
+  });
+
+  const noneBtn = document.createElement('button');
+  noneBtn.className = 'enf-btn' + (answers[currentQ] === 99 ? ' selected' : '');
+  noneBtn.innerHTML = '<span style="color:#888">Nenhum se destaca / empate</span>';
+  noneBtn.onclick = () => { answers[currentQ] = 99; renderQuestion(); };
+  opts.appendChild(noneBtn);
+
+  const help = document.createElement('p');
+  help.className = 'q-help';
+  help.textContent = q.help;
+  opts.appendChild(help);
+
+  document.getElementById('btn-next').style.display = answers[currentQ] !== -1 ? 'inline-block' : 'none';
+  document.getElementById('btn-back').style.display = currentQ === 0 ? 'none' : 'inline-block';
+  document.getElementById('btn-next').textContent = currentQ < QUESTIONS.length - 1 ? 'Próximo' : 'Ver resultado';
+}
+
+function goNext() {
+  if (currentQ < QUESTIONS.length - 1) { currentQ++; renderQuestion(); }
+  else showResult();
+}
+
+function goBack() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+function showResult() {
+  const n = enfNames.length;
+  const bondAnswer = answers[0];
+  const hasBond = bondAnswer !== -1 && bondAnswer !== 99;
+  const otherCriteria = QUESTIONS.length - 1; // 3
+
+  const sc = new Array(n).fill(0);
+  for (let q = 1; q < QUESTIONS.length; q++) {
+    const a = answers[q];
+    if (a !== -1 && a !== 99 && a < n) sc[a]++;
+  }
+
+  const maxScore = Math.max(...sc);
+  const otherWinners = sc.map((s,i) => s === maxScore ? i : -1).filter(i => i !== -1);
+
+  let finalWinner = -1, resultType = '';
+
+  if (hasBond) {
+    const allThreeForOther = otherWinners.length === 1 && otherWinners[0] !== bondAnswer && maxScore === otherCriteria;
+    if (allThreeForOther) {
+      finalWinner = otherWinners[0];
+      resultType = 'bond-overridden';
+    } else {
+      finalWinner = bondAnswer;
+      resultType = 'bond-protected';
+    }
+  } else {
+    if (otherWinners.length === 1) { finalWinner = otherWinners[0]; resultType = 'no-bond'; }
+    else { resultType = 'tie'; }
+  }
+
+  const cards = document.getElementById('result-cards');
+  cards.innerHTML = '';
+  const order = [...Array(n).keys()].sort((a,b) => {
+    if (hasBond && a === bondAnswer) return -1;
+    if (hasBond && b === bondAnswer) return 1;
+    return sc[b] - sc[a];
+  });
+
+  order.forEach(i => {
+    const isFinal = i === finalWinner;
+    const isBond = hasBond && i === bondAnswer;
+    const div = document.createElement('div');
+    div.className = isFinal ? 'result-winner' : (isBond ? 'result-warning' : 'result-card');
+    const pct = Math.round((sc[i] / otherCriteria) * 100);
+    const fillClass = isFinal ? 'score-fill score-fill-winner' : (isBond && !isFinal ? 'score-fill score-fill-warning' : 'score-fill');
+    const nc = isFinal ? '#085041' : (isBond ? '#633806' : '#3C3489');
+    const sc2 = isFinal ? '#0F6E56' : (isBond ? '#854F0B' : '#534AB7');
+    const bondTag = isBond ? '<span class="badge-bond">tem vínculo</span>' : '';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:14px;font-weight:600;color:${nc}">${enfNames[i]}${bondTag}</span>
+        <span style="font-size:13px;font-weight:500;color:${sc2}">${sc[i]} de ${otherCriteria} outros critérios</span>
+      </div>
+      <div class="score-bg"><div class="${fillClass}" style="width:${pct}%"></div></div>
+    `;
+    cards.appendChild(div);
+  });
+
+  const rec = document.getElementById('result-recommendation');
+  rec.innerHTML = '';
+
+  if (resultType === 'bond-protected') {
+    const extra = sc[bondAnswer] > 0
+      ? 'Além do vínculo, esse enfermeiro também se destacou em outros critérios.'
+      : 'Mesmo que outros critérios não sejam os mais fortes, o vínculo estabelecido é um ativo importante para a continuidade do cuidado.';
+    rec.innerHTML = `<div class="rec-box">
+      <p style="font-size:13px;font-weight:600;color:#085041;margin-bottom:6px;">Recomendação — manter o vínculo</p>
+      <p style="font-size:14px;color:#085041;line-height:1.6;"><strong>${enfNames[finalWinner]}</strong> deve ser o enfermeiro de referência. ${extra}</p>
+      <p style="font-size:12px;color:#0F6E56;margin-top:8px;">Registre no formulário eletrônico e comunique a equipe no Slack.</p>
+    </div>`;
+  } else if (resultType === 'bond-overridden') {
+    rec.innerHTML = `<div class="rec-box">
+      <p style="font-size:13px;font-weight:600;color:#085041;margin-bottom:6px;">Recomendação — complexidade supera o vínculo</p>
+      <p style="font-size:14px;color:#085041;line-height:1.6;"><strong>${enfNames[finalWinner]}</strong> venceu os 3 critérios restantes com clareza, o que justifica substituir o vínculo preexistente de <strong>${enfNames[bondAnswer]}</strong>.</p>
+      <p style="font-size:12px;color:#0F6E56;margin-top:8px;">Recomenda-se comunicar à família que <strong>${enfNames[bondAnswer]}</strong> continuará envolvido, mas que <strong>${enfNames[finalWinner]}</strong> será o ponto de contato principal.</p>
+    </div>`;
+  } else if (resultType === 'no-bond') {
+    rec.innerHTML = `<div class="rec-box">
+      <p style="font-size:13px;font-weight:600;color:#085041;margin-bottom:6px;">Recomendação</p>
+      <p style="font-size:14px;color:#085041;line-height:1.6;"><strong>${enfNames[finalWinner]}</strong> se destacou nos critérios avaliados e deve ser definido como enfermeiro de referência dessa família.</p>
+      <p style="font-size:12px;color:#0F6E56;margin-top:8px;">Registre no formulário eletrônico e comunique a equipe no Slack.</p>
+    </div>`;
+  } else {
+    const tiedNames = otherWinners.map(i => enfNames[i]).join(' e ');
+    rec.innerHTML = `<div class="tie-box">
+      <p style="font-size:13px;font-weight:600;color:#1a1a18;margin-bottom:4px;">Empate — definição manual necessária</p>
+      <p style="font-size:13px;color:#555;line-height:1.6;">Nenhum critério foi decisivo entre ${tiedNames}. Recomenda-se discutir em reunião de equipe ou acionar a gestora. Considere também: disponibilidade atual de cada enfermeiro e preferência expressa da família.</p>
+    </div>`;
+  }
+
+  show('screen-result');
+}
+
+function resetAll() {
+  enfCount = 0; enfNames = []; answers = []; currentQ = 0;
+  document.querySelectorAll('#count-btns .btn-opt').forEach(b => b.classList.remove('selected'));
+  document.getElementById('enf-names').style.display = 'none';
+  document.getElementById('btn-start').style.display = 'none';
+  document.getElementById('count-note').style.display = 'none';
+  show('screen-intro');
+}
+</script>
+</body>
+</html>
